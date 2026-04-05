@@ -1,0 +1,129 @@
+<!DOCTYPE html><html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Para Ti ❤️</title>
+<style>
+body{
+    margin:0;
+    font-family:Arial, sans-serif;
+    /* negro + amarillo suave */
+    background:#000000; /* negro puro para el universo */
+    overflow:hidden;
+}/* pantallas */ #pantalla1, #pantalla2, #pantalla3{ position:absolute; width:100%; height:100%; display:flex; flex-direction:column; justify-content:center; align-items:center; }
+
+/* caja para que el texto negro se vea */ .caja{ background:white; padding:20px; border-radius:15px; text-align:center; }
+
+button{padding:15px 25px;margin:10px;font-size:18px;border:none;border-radius:10px;cursor:pointer;} #si{background:#28a745;color:white;} #no{background:#dc3545;color:white;position:absolute;} #regalo{background:#ffc107;color:black;}
+
+#escena{position:relative;width:100%;height:100%;perspective:1200px;overflow:hidden;}
+
+.luna{ position:absolute; width:180px;height:180px; background:radial-gradient(circle,#fff 30%,#ddd 70%); border-radius:50%; box-shadow: 0 0 30px rgba(255, 223, 120, 0.4), 0 0 60px rgba(255, 223, 120, 0.2); /* brillo amarillo suave */ top:50%;left:50%;transform:translate(-50%,-50%); }
+
+.palabra{ position:absolute; color:#ffffff; /* letras blancas / font-weight:bold; font-size:16px; white-space:nowrap; / borde/iluminación amarilla */ text-shadow: 0 0 5px rgba(255,215,0,0.9), 0 0 10px rgba(255,215,0,0.8), 0 0 15px rgba(255,215,0,0.6); opacity:0; } </style>
+
+</head>
+<body><!-- Pantalla 1 --><div id="pantalla1">
+<div class="caja">
+<h1 style="color:black">¿Quieres ser mi esposa Mabel? 💍</h1>
+<button id="si">Sí 😍</button>
+<button id="no">No 😢</button>
+</div>
+</div><!-- Pantalla 2 --><div id="pantalla2" style="display:none;">
+<div class="caja">
+<h2 style="color:black">🎁 Abre el regalo 🎁</h2>
+<button id="regalo">Abrir</button>
+</div>
+</div><!-- Pantalla 3 --><div id="pantalla3" style="display:none;">
+<div id="escena"><div class="luna"></div></div>
+</div><script>
+const noBtn=document.getElementById("no");
+noBtn.onmouseover=()=>{
+noBtn.style.left=Math.random()*window.innerWidth+"px";
+noBtn.style.top=Math.random()*window.innerHeight+"px";
+};
+
+const siBtn=document.getElementById("si");
+siBtn.onclick=()=>{
+document.getElementById("pantalla1").style.display="none";
+document.getElementById("pantalla2").style.display="flex";
+};
+
+const regaloBtn=document.getElementById("regalo");
+regaloBtn.onclick=()=>{
+document.getElementById("pantalla2").style.display="none";
+document.getElementById("pantalla3").style.display="flex";
+iniciar();
+};
+
+function iniciar(){
+const escena=document.getElementById("escena");
+const palabrasBase=["Te amo","Mi vida","Mi amor","Eres todo","Mi cielo","Mi mundo","Eres hermosa","Mi princesa","Mi reina","Siempre tú","Mi razón","Te adoro","Mi felicidad","Eres perfecta","Mi sueño","Te pienso","Mi universo","Eres especial","Mi luz","Te quiero"];
+
+let items=[];
+let total=150; /* menos palabras para que estén separadas */
+let radius=260;
+
+for(let i=0;i<total;i++){
+let el=document.createElement("div");
+el.className="palabra";
+el.innerText=palabrasBase[Math.floor(Math.random()*palabrasBase.length)] + " ❤🥺";
+
+let phi=Math.acos(-1+(2*i)/total);
+let theta=Math.sqrt(total*Math.PI)*phi;
+
+let x=radius*Math.cos(theta)*Math.sin(phi);
+let y=radius*Math.sin(theta)*Math.sin(phi);
+let z=radius*Math.cos(phi);
+
+el.dataset.x=x;
+el.dataset.y=y;
+el.dataset.z=z;
+
+escena.appendChild(el);
+items.push(el);
+
+setTimeout(()=>{el.style.opacity=1;},i*20);
+}
+
+let rotX=0,rotY=0;
+let dragging=false,startX,startY;
+
+document.onmousedown=e=>{dragging=true;startX=e.clientX;startY=e.clientY;};
+document.onmouseup=()=>dragging=false;
+
+document.onmousemove=e=>{
+if(!dragging)return;
+rotY+=(e.clientX-startX)*0.3;
+rotX-=(e.clientY-startY)*0.3;
+startX=e.clientX;startY=e.clientY;
+};
+
+function animate(){
+requestAnimationFrame(animate);
+
+items.forEach(el=>{
+let x=el.dataset.x,y=el.dataset.y,z=el.dataset.z;
+
+let cosY=Math.cos(rotY*Math.PI/180);
+let sinY=Math.sin(rotY*Math.PI/180);
+let cosX=Math.cos(rotX*Math.PI/180);
+let sinX=Math.sin(rotX*Math.PI/180);
+
+let dx=cosY*x+sinY*z;
+let dz=-sinY*x+cosY*z;
+let dy=cosX*y-sinX*dz;
+dz=sinX*y+cosX*dz;
+
+let scale=300/(300+dz);
+let px=dx*scale+window.innerWidth/2;
+let py=dy*scale+window.innerHeight/2;
+
+el.style.transform=`translate(${px}px,${py}px) scale(${scale})`;
+el.style.opacity=scale;
+});
+}
+animate();
+}
+</script></body>
+</html>
